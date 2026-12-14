@@ -101,6 +101,70 @@ class AppRadii extends ThemeExtension<AppRadii> {
   }
 }
 
+/// Fixed component sizes (icon tiles, dots, illustrations).
+@immutable
+class AppSizes extends ThemeExtension<AppSizes> {
+  const AppSizes({
+    this.iconTile = 40,
+    this.iconGlyph = 22,
+    this.unreadDot = 8,
+    this.illustration = 72,
+    this.illustrationGlyph = 34,
+    this.skeletonLine = 12,
+  });
+
+  final double iconTile;
+  final double iconGlyph;
+  final double unreadDot;
+  final double illustration;
+  final double illustrationGlyph;
+  final double skeletonLine;
+
+  @override
+  AppSizes copyWith({
+    double? iconTile,
+    double? iconGlyph,
+    double? unreadDot,
+    double? illustration,
+    double? illustrationGlyph,
+    double? skeletonLine,
+  }) {
+    return AppSizes(
+      iconTile: iconTile ?? this.iconTile,
+      iconGlyph: iconGlyph ?? this.iconGlyph,
+      unreadDot: unreadDot ?? this.unreadDot,
+      illustration: illustration ?? this.illustration,
+      illustrationGlyph: illustrationGlyph ?? this.illustrationGlyph,
+      skeletonLine: skeletonLine ?? this.skeletonLine,
+    );
+  }
+
+  @override
+  AppSizes lerp(AppSizes? other, double t) {
+    if (other == null) return this;
+    return AppSizes(
+      iconTile: lerpDouble(iconTile, other.iconTile, t)!,
+      iconGlyph: lerpDouble(iconGlyph, other.iconGlyph, t)!,
+      unreadDot: lerpDouble(unreadDot, other.unreadDot, t)!,
+      illustration: lerpDouble(illustration, other.illustration, t)!,
+      illustrationGlyph: lerpDouble(
+        illustrationGlyph,
+        other.illustrationGlyph,
+        t,
+      )!,
+      skeletonLine: lerpDouble(skeletonLine, other.skeletonLine, t)!,
+    );
+  }
+}
+
+/// Animation timings.
+abstract final class AppMotion {
+  static const Duration short = Duration(milliseconds: 150);
+  static const Duration medium = Duration(milliseconds: 250);
+  static const Duration skeletonPulse = Duration(milliseconds: 900);
+  static const Curve curve = Curves.easeOutCubic;
+}
+
 /// Semantic colours that [ColorScheme] has no slot for.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
@@ -178,5 +242,6 @@ class AppColors extends ThemeExtension<AppColors> {
 extension ThemeTokensX on BuildContext {
   AppSpacing get spacing => Theme.of(this).extension<AppSpacing>()!;
   AppRadii get radii => Theme.of(this).extension<AppRadii>()!;
+  AppSizes get sizes => Theme.of(this).extension<AppSizes>()!;
   AppColors get appColors => Theme.of(this).extension<AppColors>()!;
 }

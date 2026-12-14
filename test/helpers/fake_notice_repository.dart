@@ -32,6 +32,9 @@ class FakeNoticeRepository implements NoticeRepository {
   NoticeFailure? failNextFetch;
   NoticeFailure? failNextSave;
 
+  /// When set, loads wait for this to complete.
+  Completer<void>? fetchGate;
+
   /// When set, saves wait for this to complete.
   Completer<void>? saveGate;
 
@@ -44,6 +47,7 @@ class FakeNoticeRepository implements NoticeRepository {
     NoticeFilter filter = NoticeFilter.all,
   }) async {
     fetchCalls++;
+    await fetchGate?.future;
     final failure = failNextFetch;
     if (failure != null) {
       failNextFetch = null;

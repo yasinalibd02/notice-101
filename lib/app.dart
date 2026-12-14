@@ -18,7 +18,12 @@ class NoticeApp extends ConsumerWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
-      localizationsDelegates: context.localizationDelegates,
+      localizationsDelegates: [
+        // Material widgets moved to material_ui in Flutter 3.47, and only its
+        // own delegates provide Material/Cupertino strings for Bangla.
+        ...GlobalMaterialLocalizations.delegates,
+        ...context.localizationDelegates,
+      ],
       supportedLocales: context.supportedLocales,
       locale: context.locale,
       routerConfig: router,

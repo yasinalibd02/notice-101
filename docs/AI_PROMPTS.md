@@ -102,3 +102,44 @@ Build the Riverpod state layer for notices using riverpod_annotation codegen.
 - "Mark all read" rolls back only the notices it changed.
 - Double taps are caught with a plain in-flight set on the controller, checked
   synchronously before any await.
+
+---
+
+## Prompt 4: UI and all states
+
+```
+Build the notices screen UI to match the wireframes.
+
+- App bar "Notices" with the unread count badge and a "Mark all read" action.
+- Filter chips: All / Unread.
+- Notice card: icon by category, title, relative time · category, "New" label.
+  Unread must be obvious without colour alone (bold title, dot, "New" text);
+  read items fade back.
+- Tapping a card expands it in place (animated) to show the full text and marks it read.
+- States: skeleton loading (5 s), empty ("No notices yet"), error ("Couldn't load notices"
+  + Retry), and the Unread filter's "You're all caught up" view.
+- Snackbar "Couldn't mark as read" with RETRY on a failed save.
+- Pull to refresh.
+- Language toggle (EN / বাংলা) and the debug menu (fail next load / fail next save),
+  visible only in debug builds.
+- Light and dark mode, all colours and spacing from the theme.
+- Widget tests for the key flows.
+- Log this prompt in docs/AI_PROMPTS.md. flutter analyze clean, formatted.
+```
+
+**Decisions and fixes during Prompt 4:**
+- Unread is shown three ways (bold title, dot, the word "New") plus a stronger card
+  border; read cards fade to about 55% opacity. Screen readers hear "Unread"/"Read".
+- Turning on "Fail next load" in the debug menu reloads at once, so the skeleton and
+  then the error screen appear. A pull to refresh failure only shows a snackbar,
+  because the list is still good.
+- The error message depends on the failure type (network vs. other), never raw text.
+- Numbers and dates follow the language: Bangla shows ১২৩ and Bangla weekday names.
+- The skeleton pulses, and holds still when the system asks for reduced motion.
+- Bug found by the widget tests: switching to Bangla crashed, because Material moved
+  to `material_ui` and only its own `GlobalMaterialLocalizations.delegates` provide
+  Bangla Material strings. They are now added in `app.dart`.
+- Widget tests mount the app inside `tester.runAsync`, because easy_localization
+  loads its JSON with real I/O that never completes on the fake test clock.
+- Checked on the iPhone 17 simulator (light, dark, skeleton). Filter chips were moved
+  to the left to match the wireframe.

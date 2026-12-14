@@ -6,6 +6,7 @@ import 'package:notice_101/core/theme/app_tokens.dart';
 abstract final class AppTheme {
   static const AppSpacing _spacing = AppSpacing();
   static const AppRadii _radii = AppRadii();
+  static const AppSizes _sizes = AppSizes();
 
   static ThemeData light() {
     final scheme = ColorScheme.fromSeed(seedColor: AppPalette.teal).copyWith(
@@ -90,7 +91,7 @@ abstract final class AppTheme {
         ),
         titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
       ),
-      extensions: <ThemeExtension<dynamic>>[_spacing, _radii, colors],
+      extensions: <ThemeExtension<dynamic>>[_spacing, _radii, _sizes, colors],
       appBarTheme: AppBarTheme(
         backgroundColor: canvas,
         foregroundColor: scheme.onSurface,

@@ -4,6 +4,52 @@
   },
   "notices": {
     "title": "Notices",
-    "placeholder": "Notices will show up here soon."
+    "mark_all_read": "Mark all read",
+    "unread_count_a11y": "{} unread",
+    "new_label": "New",
+    "unread_a11y": "Unread",
+    "read_a11y": "Read",
+    "open_hint": "Opens the full notice",
+    "close_hint": "Closes the notice",
+    "loading_a11y": "Loading notices"
+  },
+  "filters": {
+    "all": "All",
+    "unread": "Unread"
+  },
+  "categories": {
+    "exams": "Exams",
+    "classes": "Classes",
+    "general": "General"
+  },
+  "time": {
+    "just_now": "Just now",
+    "minutes_ago": "{} min ago",
+    "hours_ago": "{} h ago",
+    "yesterday": "Yesterday"
+  },
+  "states": {
+    "empty_title": "No notices yet",
+    "empty_message": "New notices from your school show up here",
+    "caught_up_title": "You're all caught up",
+    "caught_up_message": "There are no unread notices right now.",
+    "show_all": "Show all notices",
+    "error_title": "Couldn't load notices",
+    "error_network": "Check your connection and try again.",
+    "error_generic": "Something went wrong on our side. Please try again.",
+    "retry": "Retry"
+  },
+  "snackbar": {
+    "mark_read_failed": "Couldn't mark as read",
+    "mark_all_failed": "Couldn't mark all as read",
+    "refresh_failed": "Couldn't refresh notices",
+    "retry": "RETRY"
+  },
+  "menu": {
+    "more": "More options",
+    "switch_language": "বাংলায় দেখুন",
+    "debug_header": "Debug",
+    "fail_next_load": "Fail next load",
+    "fail_next_save": "Fail next save"
   }
 }

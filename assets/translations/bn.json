@@ -4,6 +4,52 @@
   },
   "notices": {
     "title": "নোটিশ",
-    "placeholder": "শিগগিরই এখানে নোটিশ দেখা যাবে।"
+    "mark_all_read": "সব পড়া হয়েছে",
+    "unread_count_a11y": "{}টি অপঠিত",
+    "new_label": "নতুন",
+    "unread_a11y": "অপঠিত",
+    "read_a11y": "পঠিত",
+    "open_hint": "পুরো নোটিশ খোলে",
+    "close_hint": "নোটিশ বন্ধ করে",
+    "loading_a11y": "নোটিশ লোড হচ্ছে"
+  },
+  "filters": {
+    "all": "সব",
+    "unread": "অপঠিত"
+  },
+  "categories": {
+    "exams": "পরীক্ষা",
+    "classes": "ক্লাস",
+    "general": "সাধারণ"
+  },
+  "time": {
+    "just_now": "এইমাত্র",
+    "minutes_ago": "{} মিনিট আগে",
+    "hours_ago": "{} ঘণ্টা আগে",
+    "yesterday": "গতকাল"
+  },
+  "states": {
+    "empty_title": "এখনো কোনো নোটিশ নেই",
+    "empty_message": "আপনার প্রতিষ্ঠানের নতুন নোটিশ এখানে দেখা যাবে",
+    "caught_up_title": "সব নোটিশ পড়া হয়ে গেছে",
+    "caught_up_message": "এই মুহূর্তে কোনো অপঠিত নোটিশ নেই।",
+    "show_all": "সব নোটিশ দেখুন",
+    "error_title": "নোটিশ লোড করা যায়নি",
+    "error_network": "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
+    "error_generic": "আমাদের দিকে একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+    "retry": "আবার চেষ্টা করুন"
+  },
+  "snackbar": {
+    "mark_read_failed": "পড়া হিসেবে চিহ্নিত করা যায়নি",
+    "mark_all_failed": "সব পড়া হিসেবে চিহ্নিত করা যায়নি",
+    "refresh_failed": "নোটিশ রিফ্রেশ করা যায়নি",
+    "retry": "আবার চেষ্টা"
+  },
+  "menu": {
+    "more": "আরও অপশন",
+    "switch_language": "Switch to English",
+    "debug_header": "ডিবাগ",
+    "fail_next_load": "পরের লোড ফেইল করাও",
+    "fail_next_save": "পরের সেভ ফেইল করাও"
   }
 }
