@@ -174,3 +174,25 @@ Finish the project.
   hard-coded user text, and Material's 48 dp tap targets are kept on chips and buttons.
 - Checked again on the iPhone 17 simulator (five chips wrap to two rows, as in the
   wireframe).
+
+---
+
+## Prompt 6: Screenshots and recording
+
+Short request (summarised): the AI should take the screenshots of every screen and
+the screen recording, instead of me doing it by hand.
+
+**Decisions made while doing Prompt 6:**
+- Screenshots are made by an `integration_test` tour instead of by hand, so they can be
+  remade after any change: `scripts/capture_screenshots.sh` runs the tour on the iOS
+  simulator, sets the status bar to 9:41 and saves each screen when the test prints a
+  marker. Dark mode is switched with `simctl ui appearance`.
+- The empty state shot uses an empty mock server through a provider override, so the
+  app code and mock data were not changed for it.
+- `scripts/record_demo.sh` records a second tour (about 25 seconds) with
+  `simctl io recordVideo`.
+- Bug found by the tour: after "Fail next load", Retry kept showing the old list instead
+  of the skeleton and then the error page, because Riverpod 3 keeps the previous data
+  while it reloads. Retry now uses `invalidateSelf(asReload: true)`, the screen shows
+  the skeleton when `isLoading && !isRefreshing`, and a failed pull to refresh puts
+  the old list back with a snackbar. Two tests were added for this (57 in total).

@@ -51,19 +51,31 @@ void main() {
 
     test('a failed load shows an error, and retry recovers', () async {
       repo.failNextFetch = const NoticeNetworkFailure();
-      controller().retry();
-      await expectLater(
-        container.read(noticesControllerProvider.future),
-        throwsA(isA<NoticeNetworkFailure>()),
-      );
+      await controller().retry();
       final failed = container.read(noticesControllerProvider);
       expect(failed.error, isA<NoticeNetworkFailure>());
 
-      controller().retry();
-      await container.read(noticesControllerProvider.future);
+      await controller().retry();
       expect(container.read(noticesControllerProvider).hasError, isFalse);
       expect(unread(), 2);
     });
+
+    test(
+      'retry with a list on screen is a full reload that can fail',
+      () async {
+        repo.failNextFetch = const NoticeServerFailure(503);
+        final retrying = controller().retry();
+
+        final loading = container.read(noticesControllerProvider);
+        expect(loading.isLoading, isTrue);
+        expect(loading.isRefreshing, isFalse, reason: 'shows the skeleton');
+
+        await retrying;
+        final failed = container.read(noticesControllerProvider);
+        expect(failed.hasError, isTrue);
+        expect(failed.isLoading, isFalse);
+      },
+    );
 
     test(
       'a failed pull to refresh keeps the list and emits RefreshFailed',

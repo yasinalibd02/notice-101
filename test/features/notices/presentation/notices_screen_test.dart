@@ -106,6 +106,21 @@ void main() {
     expect(find.text('Title a'), findsOneWidget);
   });
 
+  testWidgets('"Fail next load" in the debug menu reloads into the error', (
+    tester,
+  ) async {
+    await pumpNoticeApp(tester, repo);
+    repo.failNextFetch = const NoticeServerFailure(503);
+
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fail next load'));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Couldn't load notices"), findsOneWidget);
+    expect(find.text('Title a'), findsNothing);
+  });
+
   testWidgets('no notices shows the empty state', (tester) async {
     await pumpNoticeApp(tester, FakeNoticeRepository([]));
 

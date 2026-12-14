@@ -32,7 +32,15 @@ Checks:
 ```bash
 flutter analyze                               # no issues
 dart format --set-exit-if-changed lib test    # formatted
-flutter test                                  # 55 tests
+flutter test                                  # 57 tests
+```
+
+Screenshots and the screen recording are made by integration-test tours on a booted
+iOS simulator (find the id with `xcrun simctl list devices booted`):
+
+```bash
+scripts/capture_screenshots.sh <simulator-udid>   # 12 PNGs into docs/screenshots/
+scripts/record_demo.sh <simulator-udid>           # docs/screenshots/recording.mp4
 ```
 
 ## How to see each state
@@ -125,7 +133,9 @@ connection error, and the debug switch answers `503`.
 - **The open notice stays visible in the Unread view** until it is closed, even
   though opening it marked it read.
 - **Pull to refresh keeps the list.** If it fails, a snackbar appears instead of the
-  error page.
+  error page. **Retry is a full reload:** it shows the skeleton again and, if it
+  fails, the error page. (Riverpod 3 keeps the old data during a reload, so the screen
+  tells a refresh from a reload with `isRefreshing`.)
 - **Read state on the device.** After each successful save the repository stores the
   flag in `shared_preferences`. The mock server starts from those flags, the way a
   real server would remember them.
@@ -152,13 +162,14 @@ connection error, and the debug switch answers `503`.
   avoid adding `url_launcher` for a mock-only app.
 - **Extras the brief did not ask for:** no push notifications, search or pagination.
 - **Theme switch in the app.** Dark mode follows the system.
-- **Integration tests on a device.** Flows are covered by widget tests with a fake
-  repository, and by unit tests against the real mock adapter.
+- **Integration tests as a test suite.** The two `integration_test` tours only drive
+  the app for screenshots and the recording. The flows themselves are covered by
+  widget tests with a fake repository, and by unit tests against the real mock adapter.
 
 ## What I would do with more time
 
-- Integration tests (`integration_test`) for the full flow, plus golden tests for
-  light, dark and Bangla.
+- Turn the screenshot tours into asserting integration tests that run in CI, plus
+  golden tests for light, dark and Bangla.
 - An offline queue: keep failed saves and send them when the connection returns,
   instead of only rolling back.
 - Pagination and a real "new notices" indicator from `server_time`.

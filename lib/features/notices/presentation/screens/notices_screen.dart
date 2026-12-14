@@ -27,22 +27,26 @@ class NoticesScreen extends ConsumerWidget {
     });
 
     final notices = ref.watch(noticesControllerProvider);
-    final hasNotices = notices.value?.notices.isNotEmpty ?? false;
+    // First load and full reloads show the skeleton; a pull to refresh
+    // (isRefreshing) keeps the list on screen.
+    final showSkeleton = notices.isLoading && !notices.isRefreshing;
+    final showError = !showSkeleton && notices.hasError;
+    final showList = !showSkeleton && !showError;
+    final hasNotices = showList && (notices.value?.notices.isNotEmpty ?? false);
 
     return Scaffold(
       appBar: _NoticesAppBar(showListActions: hasNotices),
       body: SafeArea(
         top: false,
-        child: switch (notices) {
-          // A list is on screen: keep it, even during a refresh.
-          AsyncValue(hasValue: true) => const _NoticesContent(),
-          AsyncValue(isLoading: true) => const NoticeSkeletonList(),
-          AsyncValue(:final error) => NoticeStatusView.error(
-            context,
-            error: error,
-            onRetry: ref.read(noticesControllerProvider.notifier).retry,
-          ),
-        },
+        child: showSkeleton
+            ? const NoticeSkeletonList()
+            : showError
+            ? NoticeStatusView.error(
+                context,
+                error: notices.error,
+                onRetry: ref.read(noticesControllerProvider.notifier).retry,
+              )
+            : const _NoticesContent(),
       ),
     );
   }

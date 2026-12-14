@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,7 +72,9 @@ class NoticesMenuButton extends ConsumerWidget {
         debug.setFailNextLoad(enabled: enable);
         // Reload straight away so the skeleton and then the error screen
         // show (a pull to refresh would only show a snackbar).
-        if (enable) ref.read(noticesControllerProvider.notifier).retry();
+        if (enable) {
+          unawaited(ref.read(noticesControllerProvider.notifier).retry());
+        }
       case _MenuAction.failNextSave:
         debug.setFailNextSave(enabled: !current.failNextSave);
     }

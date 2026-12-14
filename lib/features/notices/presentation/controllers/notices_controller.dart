@@ -35,21 +35,38 @@ class NoticesController extends _$NoticesController {
   Future<NoticesState> build() async {
     // The whole list is loaded once; the All/Unread chips filter it locally,
     // so switching chips is instant instead of another 5-second load.
-    final feed = await ref.watch(noticeRepositoryProvider).fetchNotices();
+    ref.watch(noticeRepositoryProvider);
+    return _load();
+  }
+
+  Future<NoticesState> _load() async {
+    final feed = await _repository.fetchNotices();
     return NoticesState(serverTime: feed.serverTime, notices: feed.notices);
   }
 
-  /// Retry from the error screen: shows the skeleton again and reloads.
-  void retry() => ref.invalidateSelf();
+  /// Full reload (Retry on the error screen, or the debug switch). Marked as
+  /// a reload, so the screen shows the skeleton and then either the list or
+  /// the error screen, never the old list.
+  Future<void> retry() async {
+    ref.invalidateSelf(asReload: true);
+    try {
+      await future;
+    } on NoticeFailure {
+      // The state now holds the error; the screen shows it.
+    }
+  }
 
-  /// Pull to refresh: keeps the current list on screen while reloading.
+  /// Pull to refresh: keeps the current list on screen while reloading. If it
+  /// fails, the list stays and a snackbar explains (kinder than an error page).
   Future<void> refresh() async {
+    final previous = state.value;
     ref.invalidateSelf();
     try {
       await future;
     } on NoticeFailure {
-      // With a list already on screen, a snackbar is kinder than an error page.
-      if (state.hasValue) _emit(const RefreshFailed());
+      if (previous == null) return;
+      state = AsyncData(previous);
+      _emit(const RefreshFailed());
     }
   }
 
