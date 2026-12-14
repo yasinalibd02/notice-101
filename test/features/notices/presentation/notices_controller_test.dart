@@ -154,6 +154,37 @@ void main() {
     );
   });
 
+  group('swipe (toggle read)', () {
+    test('flips read state and offers Undo', () async {
+      await controller().toggleRead('c');
+
+      expect(isRead('c'), isFalse);
+      expect(repo.markUnreadCalls, ['c']);
+      final event = events.single as ReadStateChanged;
+      expect(event.noticeId, 'c');
+      expect(event.isRead, isFalse);
+    });
+
+    test('Undo puts it back without offering Undo again', () async {
+      await controller().toggleRead('a');
+      await controller().markUnread('a');
+
+      expect(isRead('a'), isFalse);
+      expect(events, hasLength(1));
+    });
+
+    test(
+      'a failed unread save rolls back and emits MarkUnreadFailed',
+      () async {
+        repo.failNextSave = const NoticeServerFailure(503);
+        await controller().toggleRead('c');
+
+        expect(isRead('c'), isTrue);
+        expect(events.last, isA<MarkUnreadFailed>());
+      },
+    );
+  });
+
   group('mark all read', () {
     test('is optimistic and counts down to zero at once', () async {
       repo.saveGate = Completer();

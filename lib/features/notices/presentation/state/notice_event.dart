@@ -13,6 +13,21 @@ final class MarkReadFailed extends NoticeEvent {
   final String noticeId;
 }
 
+/// Saving a notice as unread failed; it is read again. Offer Retry.
+final class MarkUnreadFailed extends NoticeEvent {
+  const MarkUnreadFailed(this.noticeId);
+
+  final String noticeId;
+}
+
+/// A swipe changed a notice's read state. Offer Undo.
+final class ReadStateChanged extends NoticeEvent {
+  const ReadStateChanged(this.noticeId, {required this.isRead});
+
+  final String noticeId;
+  final bool isRead;
+}
+
 /// "Mark all read" failed; everything it changed is unread again. Offer Retry.
 final class MarkAllReadFailed extends NoticeEvent {
   const MarkAllReadFailed();

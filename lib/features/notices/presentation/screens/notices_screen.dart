@@ -49,18 +49,41 @@ class NoticesScreen extends ConsumerWidget {
 
   void _showSnackBar(BuildContext context, WidgetRef ref, NoticeEvent event) {
     final controller = ref.read(noticesControllerProvider.notifier);
-    final (String messageKey, Future<void> Function() retry) = switch (event) {
+    // Each event becomes a message plus one action: Retry after a failure,
+    // Undo after a swipe.
+    final (
+      String messageKey,
+      String actionKey,
+      Future<void> Function() action,
+    ) = switch (event) {
       MarkReadFailed(:final noticeId) => (
         LocaleKeys.snackbar_mark_read_failed,
+        LocaleKeys.snackbar_retry,
         () => controller.markRead(noticeId),
+      ),
+      MarkUnreadFailed(:final noticeId) => (
+        LocaleKeys.snackbar_mark_unread_failed,
+        LocaleKeys.snackbar_retry,
+        () => controller.markUnread(noticeId),
       ),
       MarkAllReadFailed() => (
         LocaleKeys.snackbar_mark_all_failed,
+        LocaleKeys.snackbar_retry,
         controller.markAllRead,
       ),
       RefreshFailed() => (
         LocaleKeys.snackbar_refresh_failed,
+        LocaleKeys.snackbar_retry,
         controller.refresh,
+      ),
+      ReadStateChanged(:final noticeId, :final isRead) => (
+        isRead
+            ? LocaleKeys.snackbar_marked_read
+            : LocaleKeys.snackbar_marked_unread,
+        LocaleKeys.snackbar_undo,
+        () => isRead
+            ? controller.markUnread(noticeId)
+            : controller.markRead(noticeId),
       ),
     };
 
@@ -71,8 +94,8 @@ class NoticesScreen extends ConsumerWidget {
           content: Text(context.tr(messageKey)),
           persist: false,
           action: SnackBarAction(
-            label: context.tr(LocaleKeys.snackbar_retry),
-            onPressed: () => unawaited(retry()),
+            label: context.tr(actionKey),
+            onPressed: () => unawaited(action()),
           ),
         ),
       );
@@ -149,7 +172,7 @@ class _NoticesContent extends ConsumerWidget {
                         .read(noticeFiltersControllerProvider.notifier)
                         .setReadFilter(NoticeFilter.all),
                   )
-                : NoticeStatusView.empty(context),
+                : NoticeStatusView.categoryEmpty(context),
           )
         : ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -169,6 +192,7 @@ class _NoticesContent extends ConsumerWidget {
                 now: state.serverTime,
                 isExpanded: notice.id == expandedId,
                 onTap: () => controller.toggleOpen(notice.id),
+                onToggleRead: () => controller.toggleRead(notice.id),
               );
             },
           );

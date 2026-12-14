@@ -13,6 +13,7 @@ Notice fakeNotice(
   bool isRead = false,
   NoticeCategory category = NoticeCategory.general,
   int minutesAgo = 0,
+  String? link,
 }) => Notice(
   id: id,
   category: category,
@@ -20,6 +21,7 @@ Notice fakeNotice(
   body: LocalizedText(en: 'Body $id', bn: 'বিবরণ $id'),
   publishedAt: fakeNow.subtract(Duration(minutes: minutesAgo)),
   isRead: isRead,
+  link: link,
 );
 
 /// Repository whose saves wait until the test says so, so the in-between
@@ -40,6 +42,7 @@ class FakeNoticeRepository implements NoticeRepository {
 
   int fetchCalls = 0;
   final List<String> markReadCalls = [];
+  final List<String> markUnreadCalls = [];
   int markAllReadCalls = 0;
 
   @override
@@ -63,7 +66,10 @@ class FakeNoticeRepository implements NoticeRepository {
   }
 
   @override
-  Future<void> markUnread(String id) => _save();
+  Future<void> markUnread(String id) async {
+    markUnreadCalls.add(id);
+    await _save();
+  }
 
   @override
   Future<int> markAllRead() async {

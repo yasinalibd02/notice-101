@@ -23,6 +23,14 @@ class NoticeStatusView extends StatelessWidget {
     message: context.tr(LocaleKeys.states_empty_message),
   );
 
+  /// A category chip with nothing in it.
+  factory NoticeStatusView.categoryEmpty(BuildContext context) =>
+      NoticeStatusView(
+        icon: Icons.filter_list_off_rounded,
+        title: context.tr(LocaleKeys.states_category_empty_title),
+        message: context.tr(LocaleKeys.states_category_empty_message),
+      );
+
   /// Unread filter with nothing unread.
   factory NoticeStatusView.caughtUp(
     BuildContext context, {

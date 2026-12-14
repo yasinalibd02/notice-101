@@ -60,19 +60,43 @@ class NoticesController extends _$NoticesController {
     if (!wasOpen) unawaited(markRead(id));
   }
 
-  Future<void> markRead(String id) async {
+  /// Marks a notice read (opening it, or Retry after a failed save).
+  Future<void> markRead(String id) => _setReadState(id, isRead: true);
+
+  /// Marks a notice unread again.
+  Future<void> markUnread(String id) => _setReadState(id, isRead: false);
+
+  /// Swipe action: flips read/unread and offers Undo.
+  Future<void> toggleRead(String id) async {
+    final notice = _find(state.value, id);
+    if (notice == null) return;
+    await _setReadState(id, isRead: !notice.isRead, offerUndo: true);
+  }
+
+  /// Optimistic read/unread change with rollback. Ignores repeat requests
+  /// for a notice that is already saving (double taps, fast swipes).
+  Future<void> _setReadState(
+    String id, {
+    required bool isRead,
+    bool offerUndo = false,
+  }) async {
     final current = state.value;
     if (current == null || _saving.contains(id) || _markingAll) return;
     final notice = _find(current, id);
-    if (notice == null || notice.isRead) return;
+    if (notice == null || notice.isRead == isRead) return;
 
     _saving.add(id);
-    _update((s) => _withRead(s, {id}, isRead: true));
+    _update((s) => _withRead(s, {id}, isRead: isRead));
+    if (offerUndo) _emit(ReadStateChanged(id, isRead: isRead));
     try {
-      await _repository.markRead(id);
+      if (isRead) {
+        await _repository.markRead(id);
+      } else {
+        await _repository.markUnread(id);
+      }
     } on NoticeFailure {
-      _update((s) => _withRead(s, {id}, isRead: false));
-      _emit(MarkReadFailed(id));
+      _update((s) => _withRead(s, {id}, isRead: !isRead));
+      _emit(isRead ? MarkReadFailed(id) : MarkUnreadFailed(id));
     } finally {
       _saving.remove(id);
       _update((s) => s.copyWith(savingIds: {..._saving}));
@@ -104,8 +128,8 @@ class NoticesController extends _$NoticesController {
     }
   }
 
-  Notice? _find(NoticesState s, String id) {
-    for (final n in s.notices) {
+  Notice? _find(NoticesState? s, String id) {
+    for (final n in s?.notices ?? const <Notice>[]) {
       if (n.id == id) return n;
     }
     return null;

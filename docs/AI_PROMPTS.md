@@ -143,3 +143,34 @@ Build the notices screen UI to match the wireframes.
   loads its JSON with real I/O that never completes on the fake test clock.
 - Checked on the iPhone 17 simulator (light, dark, skeleton). Filter chips were moved
   to the left to match the wireframe.
+
+---
+
+## Prompt 5: Bonus, polish and README
+
+```
+Finish the project.
+
+- Bonus: category filter chips (Exams / Classes / General), swipe to mark read or unread
+  with an Undo snackbar, and an attachment chip when a notice has a link.
+- Final review of the whole codebase: layering rules, no hard-coded text, accessibility
+  (semantics labels, tap targets), dark mode check.
+- README: how to run, how to see each state (loading, empty by commenting out the mock
+  response, error by turning off wifi or the debug switch, rollback), key decisions,
+  what I cut, what I would do with more time, and a link to docs/AI_PROMPTS.md.
+- Add a docs/screenshots/ folder with a placeholder list of the screens I need to capture.
+- Log this prompt in docs/AI_PROMPTS.md. flutter analyze clean, formatted, all tests pass.
+```
+
+**Decisions made while doing Prompt 5:**
+- Category chips sit next to All/Unread, as in the wireframe, and combine with them.
+  Tapping a selected category clears it.
+- Swiping does not remove the card. It flips read/unread through the same optimistic
+  path (with rollback), and the snackbar offers Undo. Because swiping is not reachable
+  with a screen reader, the same action is offered as a semantics action.
+- The attachment chip copies the link. Opening links would need `url_launcher`, which
+  was left out of this mock-only app.
+- Review result: no presentation → data imports, no colours outside the theme, no
+  hard-coded user text, and Material's 48 dp tap targets are kept on chips and buttons.
+- Checked again on the iPhone 17 simulator (five chips wrap to two rows, as in the
+  wireframe).

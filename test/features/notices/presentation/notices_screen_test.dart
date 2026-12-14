@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/core/l10n/app_locales.dart';
+import 'package:notice_101/features/notices/domain/entities/notice.dart';
 import 'package:notice_101/features/notices/domain/failures/notice_failure.dart';
 import 'package:notice_101/features/notices/presentation/widgets/notice_skeleton_list.dart';
 
@@ -16,8 +17,12 @@ void main() {
 
   setUp(() {
     repo = FakeNoticeRepository([
-      fakeNotice('a', minutesAgo: 120),
-      fakeNotice('b', minutesAgo: 60 * 30),
+      fakeNotice(
+        'a',
+        minutesAgo: 120,
+        link: 'https://example.com/files/routine.pdf',
+      ),
+      fakeNotice('b', minutesAgo: 60 * 30, category: NoticeCategory.exams),
       fakeNotice('c', isRead: true, minutesAgo: 60 * 50),
     ]);
   });
@@ -142,5 +147,49 @@ void main() {
     expect(find.text('শিরোনাম a'), findsOneWidget);
     expect(badge('২'), findsOneWidget);
     expect(find.text('নতুন'), findsNWidgets(2));
+  });
+
+  testWidgets('category chips filter the list', (tester) async {
+    await pumpNoticeApp(tester, repo);
+
+    await tester.tap(find.text('Exams'));
+    await tester.pumpAndSettle();
+    expect(find.text('Title b'), findsOneWidget);
+    expect(find.text('Title a'), findsNothing);
+
+    // Tapping the selected category clears it.
+    await tester.tap(find.text('Exams'));
+    await tester.pumpAndSettle();
+    expect(find.text('Title a'), findsOneWidget);
+  });
+
+  testWidgets('swiping flips read state and Undo restores it', (tester) async {
+    await pumpNoticeApp(tester, repo);
+
+    await tester.drag(find.text('Title a'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Marked as read'), findsOneWidget);
+    expect(badge('1'), findsOneWidget);
+    expect(find.text('Title a'), findsOneWidget, reason: 'card stays');
+
+    await tester.tap(find.text('UNDO'));
+    await tester.pumpAndSettle();
+
+    expect(badge('2'), findsOneWidget);
+    expect(repo.markReadCalls, ['a']);
+    expect(repo.markUnreadCalls, ['a']);
+  });
+
+  testWidgets('a notice with a link shows an attachment chip when open', (
+    tester,
+  ) async {
+    await pumpNoticeApp(tester, repo);
+    expect(find.text('Attachment · routine.pdf'), findsNothing);
+
+    await tester.tap(find.text('Title a'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Attachment · routine.pdf'), findsOneWidget);
   });
 }

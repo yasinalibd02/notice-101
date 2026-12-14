@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/core/l10n/locale_keys.g.dart';
 import 'package:notice_101/core/theme/app_tokens.dart';
+import 'package:notice_101/features/notices/domain/entities/notice.dart';
 import 'package:notice_101/features/notices/domain/entities/notice_filter.dart';
 import 'package:notice_101/features/notices/presentation/controllers/notice_ui_providers.dart';
+import 'package:notice_101/features/notices/presentation/formatting/notice_formatting.dart';
 
-/// All / Unread chips.
+/// All / Unread chips, then category chips (Exams / Classes / General).
 class NoticeFilterBar extends ConsumerWidget {
   const NoticeFilterBar({super.key});
 
@@ -38,6 +40,15 @@ class NoticeFilterBar extends ConsumerWidget {
             selected: filters.readFilter == NoticeFilter.unread,
             onSelected: () => controller.setReadFilter(NoticeFilter.unread),
           ),
+          // Categories work on top of All/Unread. Tap a selected one to clear it.
+          for (final category in NoticeCategory.values)
+            FilterOptionChip(
+              label: category.label(context),
+              selected: filters.category == category,
+              onSelected: () => controller.setCategory(
+                filters.category == category ? null : category,
+              ),
+            ),
         ],
       ),
     );

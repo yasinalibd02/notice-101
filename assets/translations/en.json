@@ -11,7 +11,11 @@
     "read_a11y": "Read",
     "open_hint": "Opens the full notice",
     "close_hint": "Closes the notice",
-    "loading_a11y": "Loading notices"
+    "loading_a11y": "Loading notices",
+    "attachment": "Attachment",
+    "has_attachment_a11y": "Has an attachment",
+    "link_copied": "Link copied",
+    "copy_link_hint": "Copies the link"
   },
   "filters": {
     "all": "All",
@@ -37,13 +41,19 @@
     "error_title": "Couldn't load notices",
     "error_network": "Check your connection and try again.",
     "error_generic": "Something went wrong on our side. Please try again.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "category_empty_title": "Nothing here yet",
+    "category_empty_message": "There are no notices in this category."
   },
   "snackbar": {
     "mark_read_failed": "Couldn't mark as read",
     "mark_all_failed": "Couldn't mark all as read",
     "refresh_failed": "Couldn't refresh notices",
-    "retry": "RETRY"
+    "retry": "RETRY",
+    "marked_read": "Marked as read",
+    "marked_unread": "Marked as unread",
+    "undo": "UNDO",
+    "mark_unread_failed": "Couldn't mark as unread"
   },
   "menu": {
     "more": "More options",
@@ -51,5 +61,9 @@
     "debug_header": "Debug",
     "fail_next_load": "Fail next load",
     "fail_next_save": "Fail next save"
+  },
+  "actions": {
+    "mark_read": "Mark as read",
+    "mark_unread": "Mark as unread"
   }
 }
