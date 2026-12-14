@@ -1,0 +1,9 @@
+{
+  "app": {
+    "title": "Notice 101"
+  },
+  "notices": {
+    "title": "Notices",
+    "placeholder": "Notices will show up here soon."
+  }
+}
