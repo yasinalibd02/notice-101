@@ -68,3 +68,37 @@ Build the data and domain layers for the notices feature.
   need it and screens may not import the data layer.
 - `NoticeRepository` is declared in the domain layer and bound to its data-layer
   implementation in `lib/bootstrap.dart` (the composition root).
+
+---
+
+## Prompt 3: State management (Riverpod)
+
+```
+Build the Riverpod state layer for notices using riverpod_annotation codegen.
+
+- AsyncNotifier controller: load, pull-to-refresh, retry.
+- Filter state: All / Unread (plus category filter, ready for the bonus).
+- Derived unread count provider for the badge.
+- Optimistic mark-as-read on open: update the UI instantly, call the repository,
+  and on failure roll back (the notice becomes unread again) and emit a one-shot event
+  for a snackbar with Retry. No raw error text ever reaches the UI.
+- Mark all read: optimistic, with full rollback on failure.
+- Double-tap protection: ignore repeat requests for an id that is already in flight,
+  and block Mark all read while it is running.
+- Unit tests for success, rollback, double tap and mark-all rollback.
+- Log this prompt in docs/AI_PROMPTS.md. flutter analyze clean, formatted.
+```
+
+**Decisions made while doing Prompt 3:**
+- Riverpod 3 retries failed providers automatically. That would hide the error
+  state, so the notices controller turns it off (`retry: noAutomaticRetry`) and
+  Retry is a button.
+- The full list loads once and the chips filter it locally, so switching between
+  All and Unread is instant instead of another 5-second load.
+- In the Unread view, the notice you just opened stays visible until you close it,
+  even though opening it marked it read.
+- Pull to refresh keeps the list on screen. If it fails, a snackbar appears instead
+  of an error page.
+- "Mark all read" rolls back only the notices it changed.
+- Double taps are caught with a plain in-flight set on the controller, checked
+  synchronously before any await.

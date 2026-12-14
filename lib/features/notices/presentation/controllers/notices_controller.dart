@@ -1,0 +1,158 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ProviderListenableSelect;
+
+import 'package:notice_101/features/notices/domain/entities/notice.dart';
+import 'package:notice_101/features/notices/domain/failures/notice_failure.dart';
+import 'package:notice_101/features/notices/domain/repositories/notice_repository.dart';
+import 'package:notice_101/features/notices/presentation/controllers/notice_ui_providers.dart';
+import 'package:notice_101/features/notices/presentation/state/notice_event.dart';
+import 'package:notice_101/features/notices/presentation/state/notice_filters.dart';
+import 'package:notice_101/features/notices/presentation/state/notices_state.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'notices_controller.g.dart';
+
+/// Riverpod 3 retries failing providers on its own by default. The brief
+/// wants an error screen with a Retry button instead, so retries are manual.
+Duration? noAutomaticRetry(int retryCount, Object error) => null;
+
+/// Loads notices and owns their read state.
+///
+/// Read changes are optimistic: the screen updates at once, the save runs in
+/// the background, and a failed save rolls back and emits a [NoticeEvent].
+@Riverpod(keepAlive: true, retry: noAutomaticRetry)
+class NoticesController extends _$NoticesController {
+  /// Ids with a save in flight. A plain set (not state) so a double tap is
+  /// caught synchronously, before any rebuild.
+  final Set<String> _saving = {};
+  bool _markingAll = false;
+
+  NoticeRepository get _repository => ref.read(noticeRepositoryProvider);
+
+  @override
+  Future<NoticesState> build() async {
+    // The whole list is loaded once; the All/Unread chips filter it locally,
+    // so switching chips is instant instead of another 5-second load.
+    final feed = await ref.watch(noticeRepositoryProvider).fetchNotices();
+    return NoticesState(serverTime: feed.serverTime, notices: feed.notices);
+  }
+
+  /// Retry from the error screen: shows the skeleton again and reloads.
+  void retry() => ref.invalidateSelf();
+
+  /// Pull to refresh: keeps the current list on screen while reloading.
+  Future<void> refresh() async {
+    ref.invalidateSelf();
+    try {
+      await future;
+    } on NoticeFailure {
+      // With a list already on screen, a snackbar is kinder than an error page.
+      if (state.hasValue) _emit(const RefreshFailed());
+    }
+  }
+
+  /// Tap on a card: open it in place (or close it) and mark it read.
+  void toggleOpen(String id) {
+    final wasOpen = ref.read(expandedNoticeProvider) == id;
+    ref.read(expandedNoticeProvider.notifier).toggle(id);
+    if (!wasOpen) unawaited(markRead(id));
+  }
+
+  Future<void> markRead(String id) async {
+    final current = state.value;
+    if (current == null || _saving.contains(id) || _markingAll) return;
+    final notice = _find(current, id);
+    if (notice == null || notice.isRead) return;
+
+    _saving.add(id);
+    _update((s) => _withRead(s, {id}, isRead: true));
+    try {
+      await _repository.markRead(id);
+    } on NoticeFailure {
+      _update((s) => _withRead(s, {id}, isRead: false));
+      _emit(MarkReadFailed(id));
+    } finally {
+      _saving.remove(id);
+      _update((s) => s.copyWith(savingIds: {..._saving}));
+    }
+  }
+
+  Future<void> markAllRead() async {
+    final current = state.value;
+    if (current == null || _markingAll) return;
+    final unreadIds = {
+      for (final n in current.notices)
+        if (!n.isRead) n.id,
+    };
+    if (unreadIds.isEmpty) return;
+
+    _markingAll = true;
+    _update(
+      (s) => _withRead(s, unreadIds, isRead: true).copyWith(isMarkingAll: true),
+    );
+    try {
+      await _repository.markAllRead();
+    } on NoticeFailure {
+      // Only roll back what this action changed.
+      _update((s) => _withRead(s, unreadIds, isRead: false));
+      _emit(const MarkAllReadFailed());
+    } finally {
+      _markingAll = false;
+      _update((s) => s.copyWith(isMarkingAll: false));
+    }
+  }
+
+  Notice? _find(NoticesState s, String id) {
+    for (final n in s.notices) {
+      if (n.id == id) return n;
+    }
+    return null;
+  }
+
+  NoticesState _withRead(
+    NoticesState s,
+    Set<String> ids, {
+    required bool isRead,
+  }) {
+    return s.copyWith(
+      notices: [
+        for (final n in s.notices)
+          ids.contains(n.id) ? n.copyWith(isRead: isRead) : n,
+      ],
+      savingIds: {..._saving},
+    );
+  }
+
+  /// Applies a change to the loaded list. Does nothing if no list is loaded
+  /// (for example a refresh failed in between).
+  void _update(NoticesState Function(NoticesState) change) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(change(current));
+  }
+
+  void _emit(NoticeEvent event) =>
+      ref.read(noticeEventsProvider.notifier).emit(event);
+}
+
+/// Unread count for the badge. Counts every notice, whatever the filter.
+@Riverpod(keepAlive: true)
+int unreadCount(Ref ref) => ref.watch(
+  noticesControllerProvider.select((s) => s.value?.unreadCount ?? 0),
+);
+
+/// The notices to draw, after the filter chips are applied.
+@Riverpod(keepAlive: true)
+List<Notice> visibleNotices(Ref ref) {
+  final notices = ref.watch(
+    noticesControllerProvider.select((s) => s.value?.notices),
+  );
+  if (notices == null) return const [];
+  return applyNoticeFilters(
+    notices,
+    ref.watch(noticeFiltersControllerProvider),
+    expandedId: ref.watch(expandedNoticeProvider),
+  );
+}
