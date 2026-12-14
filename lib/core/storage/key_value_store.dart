@@ -6,6 +6,8 @@ part 'key_value_store.g.dart';
 /// Small wrapper over local storage so features (and tests) do not depend
 /// on shared_preferences directly.
 abstract interface class KeyValueStore {
+  String? getString(String key);
+  Future<void> setString(String key, String value);
   List<String>? getStringList(String key);
   Future<void> setStringList(String key, List<String> value);
   Future<void> remove(String key);
@@ -15,6 +17,13 @@ class SharedPreferencesStore implements KeyValueStore {
   const SharedPreferencesStore(this._prefs);
 
   final SharedPreferencesWithCache _prefs;
+
+  @override
+  String? getString(String key) => _prefs.getString(key);
+
+  @override
+  Future<void> setString(String key, String value) =>
+      _prefs.setString(key, value);
 
   @override
   List<String>? getStringList(String key) => _prefs.getStringList(key);
